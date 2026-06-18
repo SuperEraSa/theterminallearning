@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Analyst Desk - BSE/NSE Live Execution Training</title>
+    <!-- Google Fonts: Outfit for sleek headings, JetBrains Mono for data/numbers -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for terminal-style icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css?v=1.2.0">
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-logo">
+                <i class="fa-solid fa-graduation-cap text-accent" style="font-size: 1.5rem;"></i>
+                <h1>blinkX Academy</h1>
+                <span class="badge badge-accent">RESEARCH TRAINING</span>
+            </div>
+            <div class="market-clock-container">
+                <div class="clock-label">NSE/BSE MARKET TIME:</div>
+                <div id="market-time" class="clock-time">00:00:00</div>
+                <div id="market-status" class="status-indicator closed">CLOSED</div>
+            </div>
+            <div class="header-actions">
+                <button id="btn-export" class="btn btn-secondary btn-sm" title="Export all logs and progress to JSON">
+                    <i class="fa-solid fa-download"></i> Export Data
+                </button>
+                <button id="btn-import-trigger" class="btn btn-secondary btn-sm" title="Import previously saved data">
+                    <i class="fa-solid fa-upload"></i> Import Data
+                </button>
+                <input type="file" id="import-file" style="display: none;" accept=".json">
+                <button id="btn-reset" class="btn btn-danger btn-sm" title="Clear all local progress">
+                    <i class="fa-solid fa-trash-can"></i> Reset Desk
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Body Grid -->
+        <div class="app-layout">
+            <!-- Sidebar Navigation -->
+            <aside class="sidebar">
+                <div class="nav-group">
+                    <div class="nav-group-title">Live Routines</div>
+                    <button class="nav-item active" data-tab="tab-routine">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                        <span>Daily Checklist</span>
+                    </button>
+                    <button class="nav-item" data-tab="tab-curriculum">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        <span>Live Academy</span>
+                    </button>
+                </div>
+                <div class="nav-group">
+                    <div class="nav-group-title">Analysis Desks</div>
+                    <button class="nav-item" data-tab="tab-sandbox">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <span>Indicator Sandbox</span>
+                    </button>
+                    <button class="nav-item" data-tab="tab-scorecard">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                        <span>Quality Scorecard</span>
+                    </button>
+                    <button class="nav-item" data-tab="tab-journal">
+                        <i class="fa-solid fa-book"></i>
+                        <span>Execution Journal</span>
+                    </button>
+                    <button class="nav-item" data-tab="tab-query">
+                        <i class="fa-solid fa-circle-question"></i>
+                        <span>Query Desk</span>
+                    </button>
+                </div>
+                <div class="nav-group">
+                    <div class="nav-group-title">Market Watch</div>
+                    <div class="watchlist-container">
+                        <div class="watchlist-header">
+                            <span>Sector Watchlist</span>
+                            <i class="fa-solid fa-arrows-rotate" id="refresh-watchlists" title="Reset watchlists to default"></i>
+                        </div>
+                        <div id="sidebar-watchlists" class="sidebar-watchlists-list">
+                            <!-- Watchlists dynamically injected by JS -->
+                        </div>
+                    </div>
+                </div>
+                <div class="sidebar-footer">
+                    <p>Designed for blinkX Trainees</p>
+                    <span>v1.2.0 (Terminal Mode)</span>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="main-content">
+                
+                <!-- TAB 1: DAILY ROUTINE CHECKLIST -->
+                <section id="tab-routine" class="tab-panel active">
+                    <div class="panel-header">
+                        <h2>Daily Routine & Screen-Time Checklist</h2>
+                        <p class="panel-subtitle">Habits that separate professional research analysts from retail gamblers.</p>
+                    </div>
+                    <div class="grid-2col">
+                        <!-- Pre-Market card -->
+                        <div class="card glassmorphic">
+                            <div class="card-header pre-market-header">
+                                <h3><i class="fa-solid fa-sun text-yellow"></i> PRE-MARKET ROUTINE</h3>
+                                <span class="time-window">08:30 AM - 09:15 AM</span>
+                            </div>
+                            <div class="card-body">
+                                <ul class="checklist-list" id="pre-market-checklist">
+                                    <!-- Pre-Market checklist items dynamically populated by JS -->
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Post-Market card -->
+                        <div class="card glassmorphic">
+                            <div class="card-header post-market-header">
+                                <h3><i class="fa-solid fa-moon text-blue"></i> POST-MARKET ROUTINE</h3>
+                                <span class="time-window">03:30 PM - 04:15 PM</span>
+                            </div>
+                            <div class="card-body">
+                                <ul class="checklist-list" id="post-market-checklist">
+                                    <!-- Post-Market checklist items dynamically populated by JS -->
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 2: LIVE ACADEMY & ASSIGNMENT DESK -->
+                <section id="tab-curriculum" class="tab-panel">
+                    <div class="panel-header">
+                        <h2>Live Market Academy & Assignments</h2>
+                        <p class="panel-subtitle">Master core concepts, check live NSE/BSE charts or data feeds, and submit your practical answers.</p>
+                    </div>
+
+                    <div class="syllabus-progress-bar-container glassmorphic" style="margin-bottom: 20px;">
+                        <div class="syllabus-progress-header">
+                            <span>Academy Modules Mastered</span>
+                            <span id="academy-progress-text">0/6 Lessons Completed (0%)</span>
+                        </div>
+                        <div class="progress-bar-track">
+                            <div id="academy-progress-fill" class="progress-bar-fill" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2col">
+                        <!-- Left Card: Lesson content -->
+                        <div class="card glassmorphic">
+                            <div class="card-header" style="flex-direction: column; align-items: flex-start; gap: 8px;">
+                                <div class="form-group" style="width: 100%; margin-bottom: 0;">
+                                    <label for="lesson-select" style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Select Academy Lesson:</label>
+                                    <select id="lesson-select" class="form-control">
+                                        <option value="0">Lesson 0: Charting Foundations & The Probability Mindset</option>
+                                        <option value="1">Lesson 1: Drawing Price Action Zones (Support & Resistance)</option>
+                                        <option value="2">Lesson 2: RSI 60/40 Momentum Confluence</option>
+                                        <option value="3">Lesson 3: Moving Averages (Slope & Dynamic Pullbacks)</option>
+                                        <option value="4">Lesson 4: Corporate Earnings Quality (YoY & Margins)</option>
+                                        <option value="5">Lesson 5: FII/DII Sentiment & Market Opening (GIFT Nifty)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="card-body flex-column-layout" id="lesson-content-body" style="max-height: 550px; overflow-y: auto;">
+                                <!-- Lesson content dynamically loaded by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Right Card: Live market assignment form -->
+                        <div class="card glassmorphic">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-file-signature text-accent"></i> Active Live Assignment</h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="academy-assignment-form" class="flex-column-layout">
+                                    <!-- Inputs dynamically loaded by JS depending on selected lesson -->
+                                    <div id="dynamic-assignment-fields"></div>
+                                    
+                                    <button type="submit" class="btn btn-accent btn-block">
+                                        <i class="fa-solid fa-circle-check"></i> Submit Assignment for Review
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Portfolio of completed assignments -->
+                    <div class="card glassmorphic mt-4">
+                        <div class="card-header" style="justify-content: space-between;">
+                            <h3><i class="fa-solid fa-graduation-cap text-accent"></i> Completed Assignments Portfolio</h3>
+                            <button id="btn-clear-portfolio" class="btn btn-danger btn-sm"><i class="fa-solid fa-trash"></i> Reset Portfolio</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table" id="portfolio-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Lesson</th>
+                                            <th>Stock / Target</th>
+                                            <th>Market Value Entered</th>
+                                            <th>Your Analysis & Conclusion</th>
+                                            <th>Mentor Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="portfolio-tbody">
+                                        <!-- Dynamic portfolio table content -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 3: TECHNICAL INDICATOR SANDBOX -->
+                <section id="tab-sandbox" class="tab-panel">
+                    <div class="panel-header">
+                        <h2>Technical Indicator Sandbox</h2>
+                        <p class="panel-subtitle">Real-time charting. Train your eyes to identify indicator setups side-by-side with live charts.</p>
+                    </div>
+                    <div class="sandbox-container">
+                        <!-- Chart container -->
+                        <div class="chart-card card glassmorphic">
+                            <div class="chart-controls">
+                                <span class="chart-title"><i class="fa-solid fa-chart-area text-accent"></i> NSE Live Terminal</span>
+                                <div class="chart-symbol-selectors">
+                                    <button class="btn btn-sm btn-symbol active" data-symbol="NSE:NIFTY">Nifty 50</button>
+                                    <button class="btn btn-sm btn-symbol" data-symbol="NSE:BANKNIFTY">Bank Nifty</button>
+                                    <button class="btn btn-sm btn-symbol" data-symbol="NSE:RELIANCE">Reliance</button>
+                                    <button class="btn btn-sm btn-symbol" data-symbol="NSE:TCS">TCS</button>
+                                </div>
+                            </div>
+                            <div class="chart-alert-overlay" id="chart-licensing-alert">
+                                <div class="alert-content">
+                                    <span>
+                                        <i class="fa-solid fa-triangle-exclamation text-yellow"></i> 
+                                        NSE/BSE symbols may show restrictions in embedded frames.
+                                    </span>
+                                    <div style="display: flex; gap: 8px;">
+                                        <a id="btn-open-tv" class="btn btn-accent btn-sm" href="https://in.tradingview.com/chart/?symbol=NSE:NIFTY" target="_blank">
+                                            <i class="fa-solid fa-arrow-up-right-from-square"></i> Open on TradingView
+                                        </a>
+                                        <button id="btn-load-demo" class="btn btn-secondary btn-sm" title="Load global BTCUSD chart (embed-friendly) to practice indicators.">
+                                            <i class="fa-solid fa-globe"></i> Load Demo Chart
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chart-wrapper">
+                                <div id="tradingview-container" style="width:100%; height:100%;">
+                                    <!-- Embedded TradingView widget iframe will load here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Playground / Observations Log -->
+                        <div class="playground-card card glassmorphic">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-microscope text-accent"></i> Indicator Mechanics & Log Book</h3>
+                            </div>
+                            <div class="card-body flex-column-layout">
+                                <div class="indicator-select-group">
+                                    <label for="indicator-select">Select Indicator to Master:</label>
+                                    <select id="indicator-select" class="form-control">
+                                        <option value="rsi">Relative Strength Index (RSI)</option>
+                                        <option value="ema">Moving Averages (50 & 200 EMA)</option>
+                                        <option value="macd">MACD (Histogram & Momentum)</option>
+                                        <option value="bb">Bollinger Bands (Volatility)</option>
+                                        <option value="vp">Volume Profile (VRVP)</option>
+                                    </select>
+                                </div>
+
+                                <!-- Dynamic Indicator Explanation Area -->
+                                <div id="indicator-info-box" class="info-box accent-box">
+                                    <!-- Populated by JS based on selection -->
+                                </div>
+
+                                <!-- Sandbox notes form -->
+                                <form id="sandbox-log-form" class="sandbox-form">
+                                    <div class="form-group">
+                                        <label for="sandbox-symbol">Ticker Checked:</label>
+                                        <input type="text" id="sandbox-symbol" class="form-control" placeholder="e.g. NIFTY, TCS, RELIANCE" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="sandbox-observations">Indicator Observation & Price Action Confluence:</label>
+                                        <textarea id="sandbox-observations" class="form-control" rows="4" placeholder="e.g., RSI is hitting 40 support in a daily uptrend. Formed a hammer candlestick on hourly. 50 EMA is sloping upwards." required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-accent btn-block">
+                                        <i class="fa-solid fa-pen-nib"></i> Log Sandbox Observation
+                                    </button>
+                                </form>
+
+                                <!-- Observation Logs list -->
+                                <div class="logged-observations">
+                                    <h4>Logged Observations</h4>
+                                    <div id="observation-logs-list" class="logs-list">
+                                        <div class="no-logs">No observations logged today. Master an indicator above and save your thoughts!</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 4: FUNDAMENTAL QUALITY SCORECARD -->
+                <section id="tab-scorecard" class="tab-panel">
+                    <div class="panel-header">
+                        <h2>Fundamental "Quality Asset" Scorecard</h2>
+                        <p class="panel-subtitle">Separate compounders from value traps. Enter metrics from BSE/NSE quarterly reports to score the asset.</p>
+                    </div>
+                    <div class="grid-scorecard">
+                        <!-- Scorecard Input Form -->
+                        <div class="card glassmorphic form-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-calculator text-accent"></i> Input Financial Ratios</h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="scorecard-form">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="score-ticker">Stock Ticker:</label>
+                                            <input type="text" id="score-ticker" class="form-control" placeholder="e.g. INFYS, SBI, TITAN" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="score-sector">Sector:</label>
+                                            <select id="score-sector" class="form-control">
+                                                <option value="IT">Information Technology (IT)</option>
+                                                <option value="Auto">Automobile</option>
+                                                <option value="Chemicals">Specialty Chemicals</option>
+                                                <option value="FMCG">FMCG & Consumer Goods</option>
+                                                <option value="Infra">Infrastructure / Ports</option>
+                                                <option value="Banking">Banking & NBFCs</option>
+                                                <option value="Others">Others / Cyclicals</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="score-pe">
+                                                Price-to-Earnings (PE)
+                                                <span class="tooltip-trigger" data-tooltip="PE ratio shows what investors pay for Rs 1 of earnings. Compare with Industry PE to check relative valuation."><i class="fa-solid fa-circle-question"></i></span>
+                                            </label>
+                                            <input type="number" id="score-pe" step="0.01" class="form-control" placeholder="Current PE" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="score-industry-pe">
+                                                Industry PE
+                                                <span class="tooltip-trigger" data-tooltip="Average PE ratio of the stock's peers. Useful to detect over/undervaluation."><i class="fa-solid fa-circle-question"></i></span>
+                                            </label>
+                                            <input type="number" id="score-industry-pe" step="0.01" class="form-control" placeholder="Industry Avg PE" required>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="score-roce">
+                                                ROCE (%)
+                                                <span class="tooltip-trigger" data-tooltip="Return on Capital Employed. Management's efficiency in generating profits from capital. Target > 15%."><i class="fa-solid fa-circle-question"></i></span>
+                                            </label>
+                                            <input type="number" id="score-roce" step="0.01" class="form-control" placeholder="Return on Capital Employed" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="score-de">
+                                                Debt-to-Equity
+                                                <span class="tooltip-trigger" data-tooltip="Debt divided by shareholders' equity. Indicates leverage. Target < 1.0. Exclude Banks/NBFCs from strict D/E filter."><i class="fa-solid fa-circle-question"></i></span>
+                                            </label>
+                                            <input type="number" id="score-de" step="0.01" class="form-control" placeholder="Total Debt / Total Equity" required>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="score-opm">
+                                                Operating Margin (%)
+                                                <span class="tooltip-trigger" data-tooltip="Operating Profit Margin (OPM). Shows pricing power. Consistent or increasing OPM indicates a business moat."><i class="fa-solid fa-circle-question"></i></span>
+                                            </label>
+                                            <input type="number" id="score-opm" step="0.01" class="form-control" placeholder="Operating Margin %" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="score-pledge">
+                                                Promoter Pledge (%)
+                                                <span class="tooltip-trigger" data-tooltip="Percentage of promoter shares pledged to banks. Highly dangerous in Indian small/mid-caps if > 10%. Keep as 0 if none."><i class="fa-solid fa-circle-question"></i></span>
+                                            </label>
+                                            <input type="number" id="score-pledge" step="0.01" class="form-control" placeholder="Shares Pledged %" required>
+                                        </div>
+                                    </div>
+
+                                    <div class="checkbox-group">
+                                        <label class="checkbox-container">
+                                            <input type="checkbox" id="score-audit">
+                                            <span class="checkmark"></span>
+                                            Clean Auditor Records (No auditor resignation in past 3 yrs)
+                                        </label>
+                                        <label class="checkbox-container">
+                                            <input type="checkbox" id="score-yoy">
+                                            <span class="checkmark"></span>
+                                            YoY Revenue & profit growth in latest quarter results
+                                        </label>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-accent btn-block">
+                                        <i class="fa-solid fa-wand-magic-sparkles"></i> Calculate Quality Score
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Scorecard Output Result -->
+                        <div class="card glassmorphic output-card flex-column-layout">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-chart-pie text-accent"></i> Valuation & Quality Output</h3>
+                            </div>
+                            <div class="card-body text-center flex-grow-1" id="scorecard-result-container">
+                                <div class="scorecard-empty-state">
+                                    <i class="fa-solid fa-gauge-simple-high gauge-placeholder"></i>
+                                    <p>Fill out the scorecard form on the left to run our veteran analysis engine and view the asset rating.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Scored Stocks list -->
+                    <div class="card glassmorphic mt-4">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-list-check text-accent"></i> Scored Assets Library</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table" id="scored-assets-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Ticker</th>
+                                            <th>Sector</th>
+                                            <th>PE / Ind. PE</th>
+                                            <th>ROCE %</th>
+                                            <th>D/E</th>
+                                            <th>OPM %</th>
+                                            <th>Pledge %</th>
+                                            <th>Final Score</th>
+                                            <th>Investment Grade</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="scored-assets-tbody">
+                                        <!-- Dynamic scored stocks -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 5: PAPER TRADING JOURNAL -->
+                <section id="tab-journal" class="tab-panel">
+                    <div class="panel-header">
+                        <h2>Execution & Paper Trading Journal</h2>
+                        <p class="panel-subtitle">Track entry, stops, targets, and force yourself to explain the setup logic before clicking buy.</p>
+                    </div>
+                    <div class="grid-journal">
+                        <!-- Journal Entry form -->
+                        <div class="card glassmorphic form-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-marker text-accent"></i> Log New Paper Trade</h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="journal-form">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="trade-ticker">Ticker:</label>
+                                            <input type="text" id="trade-ticker" class="form-control" placeholder="e.g. INFY, TATAMOTORS" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="trade-type">Trade Type:</label>
+                                            <select id="trade-type" class="form-control">
+                                                <option value="Swing Buy">Swing (Long)</option>
+                                                <option value="Intraday Buy">Intraday (Long)</option>
+                                                <option value="Swing Short">Swing Short (Futures/Options)</option>
+                                                <option value="Intraday Short">Intraday Short</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="trade-entry">Entry Price (Rs.):</label>
+                                            <input type="number" id="trade-entry" step="0.05" class="form-control" placeholder="Buy/Short Price" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="trade-sl">Stop Loss (Rs.):</label>
+                                            <input type="number" id="trade-sl" step="0.05" class="form-control" placeholder="Invalidation Point" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="trade-target">Target (Rs.):</label>
+                                            <input type="number" id="trade-target" step="0.05" class="form-control" placeholder="Profit Target" required>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="trade-logic">
+                                            Trade Logic (Mandatory Screen Mechanics):
+                                            <span class="tooltip-trigger" data-tooltip="Write exactly why you are taking this trade. What support did it bounce off? What indicator confirmed the breakout?"><i class="fa-solid fa-circle-question"></i></span>
+                                        </label>
+                                        <textarea id="trade-logic" class="form-control" rows="4" placeholder="Example: Bounced off weekly support zone of 1400-1420. Forming higher highs on hourly chart. RSI is at 42 and turning up. 50 EMA is offering dynamic support on daily. R:R is 1:2.5." required></textarea>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-accent btn-block">
+                                        <i class="fa-solid fa-floppy-disk"></i> Open Trade Position
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Trade Status & Metrics -->
+                        <div class="card glassmorphic metrics-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-chart-simple text-accent"></i> Active Position Statistics</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="journal-stats-grid">
+                                    <div class="stat-card">
+                                        <div class="stat-value" id="stat-total-trades">0</div>
+                                        <div class="stat-label">Total Trades</div>
+                                    </div>
+                                    <div class="stat-card">
+                                        <div class="stat-value text-green" id="stat-win-rate">0%</div>
+                                        <div class="stat-label">Win Rate</div>
+                                    </div>
+                                    <div class="stat-card">
+                                        <div class="stat-value text-accent" id="stat-net-rr">0.0</div>
+                                        <div class="stat-label">Avg R:R Ratio</div>
+                                    </div>
+                                </div>
+                                <div class="chart-box mt-4">
+                                    <h4>Why We Fail: Trade Logic Discipline Chart</h4>
+                                    <p class="small text-muted">A research analyst keeps stop losses small and targets achievable. Risk management is everything.</p>
+                                    <div class="info-box border-box mt-2">
+                                        <strong>Pro Tip:</strong> Never risk more than 1% of your demo capital on a single idea. If your Stop Loss is hit, accept it as the cost of doing business.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Open/Closed positions table -->
+                    <div class="card glassmorphic mt-4">
+                        <div class="card-header journal-table-header">
+                            <h3><i class="fa-solid fa-receipt text-accent"></i> Trade History Log</h3>
+                            <button id="clear-journal" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i> Wipe Journal</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table" id="journal-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Ticker</th>
+                                            <th>Type</th>
+                                            <th>Entry Price</th>
+                                            <th>Stop Loss</th>
+                                            <th>Target</th>
+                                            <th>Risk:Reward</th>
+                                            <th>Logic</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="journal-tbody">
+                                        <!-- Dynamic trade entries -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 6: MENTOR QUERY DESK & GLOSSARY -->
+                <section id="tab-query" class="tab-panel">
+                    <div class="panel-header">
+                        <h2>Mentor Query Desk & Glossary</h2>
+                        <p class="panel-subtitle">Search abbreviations, look up definitions, or log questions for your weekly feedback review.</p>
+                    </div>
+                    <div class="grid-2col">
+                        <!-- Left column: Ask & Search -->
+                        <div class="card glassmorphic">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-clipboard-question text-accent"></i> Ask the Desk / Glossary Search</h3>
+                            </div>
+                            <div class="card-body flex-column-layout">
+                                <div class="form-group">
+                                    <label for="glossary-search">Search Jargon or Abbreviations:</label>
+                                    <div style="position:relative; display:flex;">
+                                        <input type="text" id="glossary-search" class="form-control" placeholder="e.g. ROCE, PE, SAST, Pledge..." style="padding-right: 35px;">
+                                        <i class="fa-solid fa-magnifying-glass" style="position:absolute; right:12px; top:12px; color:var(--text-muted);"></i>
+                                    </div>
+                                </div>
+                                <div id="glossary-quick-chips" class="chart-symbol-selectors" style="flex-wrap:wrap; gap:6px;">
+                                    <!-- Dynamic quick search chips -->
+                                </div>
+
+                                <div class="info-box border-box mt-2" id="glossary-result-box">
+                                    <strong>Glossary Look-up</strong>
+                                    <p class="text-muted">Type in the search box or click a chip above to see real-world terminal usage and definitions.</p>
+                                </div>
+
+                                <form id="query-form" style="border-top:1px solid var(--border-color); padding-top:16px;">
+                                    <div class="form-group">
+                                        <label for="query-question">Can't find it? Ask a Custom Question:</label>
+                                        <textarea id="query-question" class="form-control" rows="3" placeholder="e.g. Why does a pharma company drop on a USFDA Form 483 observation?" required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-accent btn-block">
+                                        <i class="fa-solid fa-paper-plane"></i> Query Database / Mentor
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Right column: Mentor Responses & Unresolved Queries -->
+                        <div class="card glassmorphic">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-reply-all text-accent"></i> Mentor Response & Pending Queries</h3>
+                            </div>
+                            <div class="card-body flex-column-layout">
+                                <!-- Bot/Mentor response bubble -->
+                                <div id="mentor-response-bubble" class="info-box accent-box" style="display:none;">
+                                    <!-- Dynamic chat bubble content -->
+                                </div>
+
+                                <div>
+                                    <h4 class="text-white" style="font-size:0.85rem; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:12px;">
+                                        Pending Queries for Weekly Review
+                                    </h4>
+                                    <p class="small text-muted mb-2">These questions were not found in the local glossary and are saved to show your senior analyst.</p>
+                                    <div id="unresolved-queries-list" class="logs-list">
+                                        <!-- Dynamic list of unresolved queries -->
+                                        <div class="no-logs">No pending queries. You're fully aligned!</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- UI Custom Notification Toast -->
+    <div id="toast" class="toast-container hidden">
+        <span id="toast-message">Notification details here.</span>
+    </div>
+
+    <!-- JS Scripts -->
+    <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+    <script src="app.js?v=1.2.0"></script>
+</body>
+</html>
